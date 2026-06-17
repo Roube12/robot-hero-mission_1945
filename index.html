@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Robot Hero Mission: The 5D Jobs Challenge</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#38bdf8">
+    <meta name="description" content="An educational vertical scrolling arcade shooter game. Master the 5 D's of Robotics: Dull, Dirty, Dangerous, Difficult, and Dear. Help the Robot Hero complete missions, collect data modules, and conquer quizzes!">
+    <script>
+        // Detect touch devices
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            document.documentElement.classList.add('has-touch');
+        }
+    </script>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- MAIN MENU SCREEN -->
+    <div id="menu-screen" class="screen">
+        <div class="menu-header">
+            <h1 class="menu-title">ROBOT HERO<br>MISSION</h1>
+            <p class="menu-subtitle">The 5D Jobs Challenge</p>
+            <div class="teacher-credit">
+                <span class="credit-label">Developed for Robotics II</span>
+                <span class="teacher-name">John Anthony E. Beron</span>
+                <span class="school-name">Robotics II Teacher, QCSHS</span>
+            </div>
+        </div>
+
+        <div class="menu-options">
+            <button class="primary-btn" id="btn-play-game">▶ Start Mission</button>
+            <button class="secondary-btn" id="btn-show-instructions">❓ How To Play</button>
+            <button class="secondary-btn" id="btn-show-upgrades">⚙️ Robot Upgrades</button>
+            <button class="secondary-btn" id="btn-menu-sound">🔊 Sound On</button>
+            <button class="secondary-btn" id="btn-menu-fullscreen">⛶ Full Screen</button>
+            <button class="danger-text-btn" id="btn-reset-data">Reset Progress</button>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="menu-progress-tracker">
+            <div class="progress-stats">
+                <span>Score: <strong id="menu-hud-score" class="glow-gold">0</strong> pts</span>
+                <span>Coins: <strong id="menu-hud-coins" class="glow-yellow">0</strong></span>
+                <span>Cleared: <strong id="menu-hud-levels">0/5</strong> Sectors</span>
+            </div>
+            <div class="progress-dots">
+                <div class="level-dot" id="dot-l1" title="Dull Factory">1</div>
+                <div class="level-dot" id="dot-l2" title="Dirty Sewer">2</div>
+                <div class="level-dot" id="dot-l3" title="Dangerous Volcano">3</div>
+                <div class="level-dot" id="dot-l4" title="Difficult Lab">4</div>
+                <div class="level-dot" id="dot-l5" title="Dear Deep Sea">5</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <div id="level-select-screen" class="screen hidden">
+        <div class="screen-header">
+            <button class="back-btn" id="btn-back-menu">◀ Back</button>
+            <h2>Select Mission Sector</h2>
+            <div style="width: 60px;"></div> <!-- Spacer -->
+        </div>
+
+        <div class="level-grid">
+            <!-- Sector 1: Dull -->
+            <div class="level-card level-1" id="card-l1" onclick="gameEngine.selectLevel(1)">
+                <div class="level-card-icon">🏭</div>
+                <div class="level-card-title">Dull Factory</div>
+                <div class="level-card-subtitle">Repetitive Sorting</div>
+                <div class="level-card-reward">🎁 Weapon Upgrade</div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="lock-text">Locked</span>
+                </div>
+            </div>
+
+            <!-- Sector 2: Dirty -->
+            <div class="level-card level-2 locked" id="card-l2" onclick="gameEngine.selectLevel(2)">
+                <div class="level-card-icon">☣️</div>
+                <div class="level-card-title">Dirty Sewer</div>
+                <div class="level-card-subtitle">Contaminated Areas</div>
+                <div class="level-card-reward">🎁 Stronger Shield</div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="lock-text">Locked</span>
+                </div>
+            </div>
+
+            <!-- Sector 3: Dangerous -->
+            <div class="level-card level-3 locked" id="card-l3" onclick="gameEngine.selectLevel(3)">
+                <div class="level-card-icon">🌋</div>
+                <div class="level-card-title">Dangerous Volcano</div>
+                <div class="level-card-subtitle">Extreme Environments</div>
+                <div class="level-card-reward">🎁 Increased Health</div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="lock-text">Locked</span>
+                </div>
+            </div>
+
+            <!-- Sector 4: Difficult -->
+            <div class="level-card level-4 locked" id="card-l4" onclick="gameEngine.selectLevel(4)">
+                <div class="level-card-icon">🏥</div>
+                <div class="level-card-title">Difficult Lab</div>
+                <div class="level-card-subtitle">Micro Surgical Precision</div>
+                <div class="level-card-reward">🎁 Faster Speed</div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="lock-text">Locked</span>
+                </div>
+            </div>
+
+            <!-- Sector 5: Dear -->
+            <div class="level-card level-5 locked" id="card-l5" onclick="gameEngine.selectLevel(5)">
+                <div class="level-card-icon">🌊</div>
+                <div class="level-card-title">Dear Deep Sea</div>
+                <div class="level-card-subtitle">High-Cost Operations</div>
+                <div class="level-card-reward">🎁 Gold Hero Armor</div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="lock-text">Locked</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAY GAME SCREEN -->
+    <div id="play-screen" class="screen hidden">
+        <!-- HUD -->
+        <div id="hud">
+            <div class="hud-left">
+                <button class="hud-btn" id="btn-pause-game">⏸ Pause</button>
+                <div class="hud-stage-name" id="hud-level-name">Sector 1</div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="hud-progress-container">
+                <div class="hud-progress-fill" id="hud-progress-fill" style="width: 0%;"></div>
+                <div class="hud-progress-label">Progress</div>
+            </div>
+
+            <div class="hud-stats">
+                <div class="hud-stat-item">
+                    <span class="hud-icon">❤️</span>
+                    <div class="hud-bar-container">
+                        <div class="hud-bar-fill health-fill" id="hud-health-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+                <div class="hud-stat-item">
+                    <span class="hud-icon">🛡️</span>
+                    <div class="hud-bar-container">
+                        <div class="hud-bar-fill shield-fill" id="hud-shield-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="hud-stat-item score-item">
+                    <span class="hud-label">Score</span>
+                    <span class="hud-val glow-gold" id="hud-score">00000</span>
+                </div>
+                <div class="hud-stat-item coins-item">
+                    <span class="hud-label">Coins</span>
+                    <span class="hud-val glow-yellow" id="hud-coins">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvas-container">
+            <canvas id="game-canvas" width="1024" height="580"></canvas>
+        </div>
+
+        <!-- Smart Bomb Trigger overlay for mobile/touch users -->
+        <button id="btn-smart-bomb" class="smart-bomb-btn hidden">
+            💥 SMART BOMB
+            <span class="bomb-count" id="smart-bomb-count">0</span>
+        </button>
+
+        <!-- Dynamic Warning Alerts (e.g. Boss incoming) -->
+        <div id="hud-boss-warning" class="boss-warning-alert hidden">
+            ⚠️ WARNING: BOSS INCOMING ⚠️
+        </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="instructions-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📖 How to Play</h2>
+                <button class="close-btn" id="btn-close-instructions">&times;</button>
+            </div>
+            
+            <div class="instruction-body">
+                <div class="instruction-step">
+                    <span class="step-num">1</span>
+                    <p><strong>Move the robot</strong> by dragging your finger/mouse across the screen or using <strong>Arrow Keys / WASD</strong>.</p>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-num">2</span>
+                    <p>The robot <strong>automatically shoots</strong> laser beams. Keep aimed at enemies.</p>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-num">3</span>
+                    <p><strong>Avoid attacks</strong> from enemy drones, hazards, and giant bosses. Protect your health!</p>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-num">4</span>
+                    <p><strong>Collect Power-ups</strong> to upgrade your weapons (Double, Triple, Rapid Fire) or restore shields/health.</p>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-num">5</span>
+                    <p>Catch <strong>5D Database Cards</strong> to reveal critical robotic lessons. Game will pause so you can read them.</p>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-num">6</span>
+                    <p>Defeat the bosses, complete the <strong>5-question quiz</strong> at the end of each sector, and upgrade your hero robot!</p>
+                </div>
+            </div>
+
+            <button class="primary-btn" id="btn-instructions-ok" style="width: 100%; margin-top: 15px;">Acknowledge Directive</button>
+        </div>
+    </div>
+
+    <!-- UPGRADES MODAL -->
+    <div id="upgrades-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Robot Hero Modifications</h2>
+                <button class="close-btn" id="btn-close-upgrades">&times;</button>
+            </div>
+
+            <div class="upgrades-list">
+                <!-- Weapon Upgrade -->
+                <div class="upgrade-row" id="row-upg-weapon">
+                    <div class="upgrade-icon">🔫</div>
+                    <div class="upgrade-details">
+                        <div class="upgrade-name">Weapon Upgrade Tier</div>
+                        <div class="upgrade-desc">Starts with Double Shot or Triple Shot.</div>
+                    </div>
+                    <div class="upgrade-status" id="status-upg-weapon">Locked</div>
+                </div>
+
+                <!-- Shield Upgrade -->
+                <div class="upgrade-row" id="row-upg-shield">
+                    <div class="upgrade-icon">🛡️</div>
+                    <div class="upgrade-details">
+                        <div class="upgrade-name">Reinforced Shield</div>
+                        <div class="upgrade-desc">Shield power-up capacity increased.</div>
+                    </div>
+                    <div class="upgrade-status" id="status-upg-shield">Locked</div>
+                </div>
+
+                <!-- Health Upgrade -->
+                <div class="upgrade-row" id="row-upg-health">
+                    <div class="upgrade-icon">❤️</div>
+                    <div class="upgrade-details">
+                        <div class="upgrade-name">Enhanced Nano-Core</div>
+                        <div class="upgrade-desc">Increases player maximum repair capacity (HP).</div>
+                    </div>
+                    <div class="upgrade-status" id="status-upg-health">Locked</div>
+                </div>
+
+                <!-- Speed Upgrade -->
+                <div class="upgrade-row" id="row-upg-speed">
+                    <div class="upgrade-icon">🚀</div>
+                    <div class="upgrade-details">
+                        <div class="upgrade-name">Vector Thrusters</div>
+                        <div class="upgrade-desc">Enhances robot maneuverability speed.</div>
+                    </div>
+                    <div class="upgrade-status" id="status-upg-speed">Locked</div>
+                </div>
+
+                <!-- Appearance Upgrade -->
+                <div class="upgrade-row" id="row-upg-appearance">
+                    <div class="upgrade-icon">🎨</div>
+                    <div class="upgrade-details">
+                        <div class="upgrade-name">Visual Chassis Skins</div>
+                        <div class="upgrade-desc">Unlocks gold and custom armor appearance skins.</div>
+                    </div>
+                    <div class="upgrade-status" id="status-upg-appearance">Locked</div>
+                </div>
+            </div>
+
+            <button class="primary-btn" id="btn-upgrades-ok" style="width: 100%; margin-top: 20px;">Exit Hangar</button>
+        </div>
+    </div>
+
+    <!-- QUIZ MODAL (Rendered dynamically by quiz.js) -->
+    <div id="quiz-modal" class="modal hidden">
+        <div class="modal-content" id="quiz-container">
+            <!-- Content will be injected -->
+        </div>
+    </div>
+
+    <!-- LEVEL COMPLETE / REWARDS SELECT MODAL -->
+    <div id="level-complete-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <div style="font-size: 3.5rem; margin-bottom: 8px;">🏆</div>
+            <h2 id="complete-modal-title" style="color: var(--color-success);">SECTOR SECURED</h2>
+            <p id="complete-modal-desc" style="color: #cbd5e1; margin-top: 10px; line-height: 1.5;"></p>
+            
+            <div class="rewards-selector-box" style="margin-top: 20px; text-align: left;">
+                <h3 style="color: var(--color-warning); font-size: 0.95rem; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px;">Choose Your Mission Reward:</h3>
+                <div class="rewards-options-grid" id="rewards-options">
+                    <!-- Dynamic reward items -->
+                </div>
+            </div>
+
+            <button class="primary-btn" id="btn-claim-rewards" style="width: 100%; margin-top: 20px;">Claim & Proceed</button>
+        </div>
+    </div>
+
+    <!-- EDUCATIONAL FACT CARD MODAL (Pauses Game) -->
+    <div id="fact-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; text-align: center; border-color: var(--color-primary); box-shadow: var(--glow-primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(56,189,248,0.3); padding-bottom:8px; margin-bottom: 12px;">
+                <h2 id="fact-modal-title" style="color: var(--color-primary); font-size: 1.2rem; font-family: var(--font-sans); font-weight:800; text-transform: uppercase; letter-spacing: 1px;">Database Node Linked</h2>
+                <span style="font-size: 1.3rem;">💾</span>
+            </div>
+            <p id="fact-modal-text" style="margin: 20px 0; line-height: 1.6; font-size: 1.05rem; color: #cbd5e1; text-align: left;"></p>
+            <button class="primary-btn" id="btn-fact-ok" style="width: 100%;">Continue Mission</button>
+        </div>
+    </div>
+
+    <!-- PAUSE MENU MODAL -->
+    <div id="pause-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <h2>Mission Suspended</h2>
+            <p style="color:#64748b; margin-top: 6px; margin-bottom: 20px;">The hero robot is holding position.</p>
+
+            <div class="pause-menu-grid">
+                <button class="primary-btn" id="btn-pause-resume">Resume Flight</button>
+                <button class="secondary-btn" id="btn-pause-mute">Mute Audio</button>
+                <button class="secondary-btn" id="btn-pause-exit" style="border-color: rgba(239, 68, 68, 0.4); color: var(--color-danger);">Abort Mission</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="game-over-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 440px; text-align: center;">
+            <div style="font-size: 3.5rem; margin-bottom: 10px;">💥</div>
+            <h2 style="color:var(--color-danger); text-transform: uppercase; letter-spacing: 1px;">Robot Terminated</h2>
+            <p id="game-over-reason" style="margin: 12px 0; color:#cbd5e1; line-height: 1.5;"></p>
+            
+            <div class="pause-menu-grid" style="margin-top: 20px;">
+                <button class="primary-btn" onclick="gameEngine.restartLevel()">Reconstruct Robot</button>
+                <button class="secondary-btn" onclick="gameEngine.exitToMenu()">Return to Command Center</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VICTORY CERTIFICATE SCREEN -->
+    <div id="victory-screen" class="screen hidden">
+        <div class="certificate-card">
+            <h2 class="victory-title">🏆 ULTIMATE ROBOT HERO</h2>
+            <div class="victory-subtitle">5D Robotics Challenger Graduate</div>
+            
+            <div class="badge-wrapper">
+                <div class="victory-badge">🥇</div>
+            </div>
+
+            <p class="victory-declaration">
+                This certifies that the player has cleared all 5D Robotics Sectors:
+            </p>
+            <div class="completed-categories">
+                <span>✔ Dull Jobs</span>
+                <span>✔ Dirty Jobs</span>
+                <span>✔ Dangerous Jobs</span>
+                <span>✔ Difficult Jobs</span>
+                <span>✔ Dear Jobs</span>
+            </div>
+
+            <div class="teacher-signature">
+                <div class="sig-line"></div>
+                <div class="sig-name">John Anthony E. Beron</div>
+                <div class="sig-title">Robotics II Teacher, QCSHS</div>
+            </div>
+
+            <div class="victory-details">
+                <div class="victory-score-grid">
+                    <div class="victory-score-item">
+                        <span>Final Score</span>
+                        <strong id="victory-final-score">0 PTS</strong>
+                    </div>
+                    <div class="victory-score-item">
+                        <span>Designation</span>
+                        <strong>Robotics Career Explorer</strong>
+                    </div>
+                </div>
+                <div class="victory-upgrades-awarded">
+                    <span>Active Upgrades:</span>
+                    <strong id="victory-unlocked-upgrades">-</strong>
+                </div>
+            </div>
+
+            <div class="victory-buttons">
+                <button class="primary-btn" id="btn-victory-replay">Play Again</button>
+                <button class="secondary-btn" id="btn-victory-review">Review Lessons</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LESSONS REVIEW MODAL -->
+    <div id="lessons-review-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 650px; max-height: 85vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2>📚 5D Jobs Lesson Database</h2>
+                <button class="close-btn" id="btn-close-lessons-review">&times;</button>
+            </div>
+            
+            <div class="lessons-review-container">
+                <!-- Dynamic Review cards grouped by category -->
+                <div class="lessons-review-sector">
+                    <h3>🏭 Dull Jobs</h3>
+                    <ul id="review-cards-dull"></ul>
+                </div>
+                <div class="lessons-review-sector">
+                    <h3>☣️ Dirty Jobs</h3>
+                    <ul id="review-cards-dirty"></ul>
+                </div>
+                <div class="lessons-review-sector">
+                    <h3>🌋 Dangerous Jobs</h3>
+                    <ul id="review-cards-dangerous"></ul>
+                </div>
+                <div class="lessons-review-sector">
+                    <h3>🏥 Difficult Jobs</h3>
+                    <ul id="review-cards-difficult"></ul>
+                </div>
+                <div class="lessons-review-sector">
+                    <h3>🌊 Dear Jobs</h3>
+                    <ul id="review-cards-dear"></ul>
+                </div>
+            </div>
+
+            <button class="primary-btn" id="btn-lessons-review-ok" style="width: 100%; margin-top: 20px;">Return to Hub</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- scripts loading -->
+<script src="sound.js"></script>
+<script src="quiz.js"></script>
+<script src="game.js"></script>
+
+<script>
+    // Screen bindings
+    document.getElementById('btn-play-game').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('level-select-screen').classList.remove('hidden');
+        gameEngine.gameState = 'level_select';
+        gameEngine.refreshLevelSelect();
+    });
+
+    document.getElementById('btn-back-menu').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('level-select-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        gameEngine.gameState = 'menu';
+        gameEngine.updateMenuHUD();
+    });
+
+    // Instructions
+    document.getElementById('btn-show-instructions').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('instructions-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-instructions').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('instructions-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-instructions-ok').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('instructions-modal').classList.add('hidden');
+    });
+
+    // Upgrades
+    document.getElementById('btn-show-upgrades').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        gameEngine.showUpgradesModal();
+    });
+    document.getElementById('btn-close-upgrades').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('upgrades-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-upgrades-ok').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('upgrades-modal').classList.add('hidden');
+    });
+
+    // Reset Progress
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+        if (confirm("Are you sure you want to delete all saved scores and upgrades?")) {
+            gameEngine.resetSaveProgress();
+        }
+    });
+
+    // Menu sound toggle
+    const soundBtn = document.getElementById('btn-menu-sound');
+    soundBtn.addEventListener('click', () => {
+        const isMuted = window.sounds.toggleMute();
+        soundBtn.textContent = isMuted ? "🔇 Sound Off" : "🔊 Sound On";
+        if (window.sounds) window.sounds.playClick();
+    });
+
+    // Pause
+    document.getElementById('btn-pause-game').addEventListener('click', () => {
+        gameEngine.pauseGame();
+    });
+    document.getElementById('btn-pause-resume').addEventListener('click', () => {
+        gameEngine.resumeGame();
+    });
+    document.getElementById('btn-pause-mute').addEventListener('click', (e) => {
+        const isMuted = window.sounds.toggleMute();
+        e.target.textContent = isMuted ? "Unmute Audio" : "Mute Audio";
+        soundBtn.textContent = isMuted ? "🔇 Sound Off" : "🔊 Sound On";
+        if (window.sounds) window.sounds.playClick();
+    });
+    document.getElementById('btn-pause-exit').addEventListener('click', () => {
+        gameEngine.exitToMenu();
+    });
+
+    // Fullscreen Toggles
+    function toggleFullscreen() {
+        if (window.sounds) window.sounds.playClick();
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.warn("Fullscreen request failed:", err);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+    document.getElementById('btn-menu-fullscreen').addEventListener('click', toggleFullscreen);
+
+    // Victory Screen buttons
+    document.getElementById('btn-victory-replay').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        gameEngine.gameState = 'menu';
+        gameEngine.updateMenuHUD();
+    });
+    document.getElementById('btn-victory-review').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        gameEngine.showLessonsReview();
+    });
+
+    // Lessons Review Modal Buttons
+    document.getElementById('btn-close-lessons-review').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('lessons-review-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-lessons-review-ok').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('lessons-review-modal').classList.add('hidden');
+    });
+
+    // Fact modal continue
+    document.getElementById('btn-fact-ok').addEventListener('click', () => {
+        if (window.sounds) window.sounds.playClick();
+        document.getElementById('fact-modal').classList.add('hidden');
+        gameEngine.resumeFromLearningCard();
+    });
+
+    // Smart Bomb overlay button (triggers smart bomb if active)
+    document.getElementById('btn-smart-bomb').addEventListener('click', () => {
+        gameEngine.triggerSmartBomb();
+    });
+
+    // Initialize Game Engine on Window Load
+    window.addEventListener('load', () => {
+        gameEngine.init('game-canvas');
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker active:', reg.scope))
+                .catch(err => console.log('Service Worker fail:', err));
+        }
+    });
+</script>
+
+</body>
+</html>
